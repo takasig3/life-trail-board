@@ -1,0 +1,38 @@
+/* V12.2 preview — a self-contained game view with a fixed control panel. */
+html{height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:0 0 auto;min-height:56px;height:auto;padding:8px 18px;gap:6px}
+main{width:100%;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,25vw,335px);padding:12px 15px 15px;gap:14px;overflow:hidden;align-items:stretch}
+.game{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding-bottom:4px}
+.board-header{flex:none;margin:0 0 8px;align-items:center}
+.board-header h1{font-size:clamp(19px,2.5vw,30px);margin:0;line-height:1.2}
+.board-frame:not(.title-board){height:auto;min-height:0;flex:1 1 0;position:relative}
+.under{flex:none;margin-top:9px;min-height:0;padding:10px 12px}
+.event-icon{width:40px;height:40px}.event h2{font-size:17px}.event p{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+aside{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:1px 0 5px}
+aside .turn-panel{flex:none;padding:12px 14px}
+aside .turn-person{margin-top:5px}
+aside .wheel-wrap{width:clamp(100px,18dvh,164px);height:clamp(100px,18dvh,164px);margin:12px auto 9px}
+aside .wheel-center{inset:30%;font-size:clamp(16px,2.5dvh,25px)}
+aside .turn-note{margin:6px 0 0}
+aside .standings{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 10px 10px;overflow:hidden}
+aside .standings .section-title{flex:none;padding:0 3px}
+#players{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#92bddc transparent;touch-action:pan-y;padding-right:3px}
+.history-access{flex:none;background:#fff;border:1px solid #b1d4e6;color:#21669c;border-radius:10px;font-weight:800;padding:7px 10px;font-size:13px;box-shadow:0 2px 0 #c2dcea}
+#historyDialog .history{border:none;padding:20px;background:white}
+#historyDialog #history{max-height:55dvh;overflow:auto;margin:10px 0 15px}
+.move-remaining{position:absolute;top:17%;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;gap:8px;color:white;background:#143f6680;border:2px solid #ffffffb3;border-radius:20px;padding:7px 22px;box-shadow:0 4px 16px #12324a38;pointer-events:none;z-index:4;white-space:nowrap;font-weight:900;backdrop-filter:blur(3px);text-shadow:0 2px 3px #1336548a}
+.move-remaining strong{font-size:clamp(40px,7vw,70px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.move-remaining span{font-size:clamp(13px,2vw,20px)}
+.move-remaining[hidden],.title-board .move-remaining{display:none}
+@media(max-height:660px){aside .wheel-wrap{width:100px;height:100px;margin:8px auto 6px}aside .turn-panel{padding:8px 10px}aside .turn-note{display:none}aside .primary{padding:8px 7px;font-size:13px}.under{padding:7px 9px}.event-icon{width:30px;height:30px}.board-header h1{font-size:21px}}
+@media(max-width:700px) and (orientation:portrait){
+ header{padding:7px 8px;flex-wrap:wrap;justify-content:space-between}.head-actions{gap:3px;flex-wrap:wrap}.head-actions .ghost{padding:6px 7px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(185px,1fr) minmax(155px,.64fr);padding:7px;gap:8px}
+ aside{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 28px;gap:5px;overflow:hidden;padding:0}
+ aside .turn-panel{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;padding:7px;overflow:hidden;min-height:0}
+ aside .turn-person{gap:5px}.turn-person .avatar{width:25px;height:25px}.turn-person h2{font-size:13px}.turn-person .muted,.turn-person .salary-label{font-size:10px}.turn-panel .eyebrow{font-size:10px}
+ aside .wheel-wrap{width:clamp(65px,12dvh,104px);height:clamp(65px,12dvh,104px);margin:5px auto}aside .wheel-center{font-size:16px}aside .turn-note{display:none}aside .primary{padding:7px 5px;font-size:12px}
+ aside .standings{grid-column:2;grid-row:1;padding:7px 5px}.history-access{grid-column:2;grid-row:2;font-size:11px;padding:3px}
+ .board-header h1{font-size:18px}.round{font-size:10px;padding:4px 6px}.under{padding:5px 8px;margin-top:5px}.event h2{font-size:13px}.event p{font-size:11px}.event .eyebrow{font-size:10px}.event-icon{width:28px;height:28px;font-size:16px}
+ .board-label{top:9px;left:8px;padding:6px;font-size:10px}.zoom{top:8px;right:8px}.zoom button{width:30px;height:30px}.zoom select{font-size:11px;padding:5px}.legend{bottom:5px;font-size:10px;padding:5px 7px;gap:6px}.move-remaining{top:20%}
+}
