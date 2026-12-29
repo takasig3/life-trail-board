@@ -46,7 +46,9 @@ box(25,-1.65,10,260,.1,260,'#6cb8ce');
 for(let x=-77;x<112;x+=2.5)for(let z=-76;z<49;z+=2.5){let pts=[[x,z],[x,z+2.5],[x+2.5,z+2.5],[x+2.5,z]].map(([a,b])=>[a,route.height(a,b),b]);let area=route.zone(x,z),col=area==='山岳・森林'?['#75965d','#73965f','#7e9e68']:area==='海岸・リゾート'?['#a6bd83','#a5bc80','#b0c38a']:area==='都市・商業'?['#b1b99c','#abb49a','#b7c1a3']:['#a1bb79','#a4bd7f','#9db87b'];col=col[Math.abs(Math.round(x*13+z*7))%3];if(z<-48||x<-53)col=route.height(x,z)>9?'#85948b':'#75965d';quad(...pts,col)}
 function ribbon(rr,i,width,gap,y,col,uv=white){
 let pairs=rr.strip(i,width,gap,6).map(pair=>pair.map(p=>[p[0],route.height(p[0],p[1])+y,p[1]]));
-for(let j=0;j<pairs.length-1;j++){let [a,b]=pairs[j],[d,c]=pairs[j+1];if(uv===white){quad(c,b,a,d,col);continue}let [l,t,r,v]=uv,n=pairs.length-1,va=t+(v-t)*j/n,vb=t+(v-t)*(j+1)/n;
+for(let j=0;j<pairs.length-1;j++){let [a,b]=pairs[j],[d,c]=pairs[j+1];if(uv===white){quad(c,b,a,d,col);continue}// Route sections are camera-right, camera-left in increasing travel order.
+// Put the top of the artwork at the forward edge, left on the driver's left.
+let [r,v,l,t]=uv,n=pairs.length-1,va=t+(v-t)*j/n,vb=t+(v-t)*(j+1)/n;
 tri(a,d,c,col,[[l,va],[l,vb],[r,vb]]);tri(a,c,b,col,[[l,va],[r,vb],[r,va]])}
 
 }
