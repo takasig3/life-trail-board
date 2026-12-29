@@ -36,3 +36,15 @@ aside .standings .section-title{flex:none;padding:0 3px}
  .board-header h1{font-size:18px}.round{font-size:10px;padding:4px 6px}.under{padding:5px 8px;margin-top:5px}.event h2{font-size:13px}.event p{font-size:11px}.event .eyebrow{font-size:10px}.event-icon{width:28px;height:28px;font-size:16px}
  .board-label{top:9px;left:8px;padding:6px;font-size:10px}.zoom{top:8px;right:8px}.zoom button{width:30px;height:30px}.zoom select{font-size:11px;padding:5px}.legend{bottom:5px;font-size:10px;padding:5px 7px;gap:6px}.move-remaining{top:20%}
 }
+
+/* V12.3: reorder the saved party without editing names. */
+#setupForm .party-order-hint{margin:8px 0 0;color:#557d9a;font-size:12px;font-weight:700;text-align:right}
+#setupForm .party-order-hint[hidden]{display:none}
+#config.can-reorder .config{grid-template-columns:30px minmax(0,1fr) 78px 76px;gap:6px}
+#config.can-reorder .config input,#config.can-reorder .config select{width:100%;min-width:0;padding:8px 7px}
+.party-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.party-move{height:42px;min-width:0;padding:0;border:2px solid #b7d9ef;border-radius:9px;background:#eef8ff;color:#2565a2;font-size:22px;font-weight:900;line-height:1;box-shadow:0 2px 0 #c5e0f0;touch-action:manipulation}
+.party-move:active:not(:disabled){background:#ffda51;border-color:#f0b52c;transform:translateY(1px);box-shadow:none}
+.party-move:disabled{opacity:.32;cursor:default;box-shadow:none}
+.party-move:focus-visible{outline:3px solid #f0b52c;outline-offset:1px}
+@media(max-width:380px){#config.can-reorder .config{grid-template-columns:28px minmax(0,1fr) 64px 66px;gap:4px}.party-move{font-size:20px}.party-order{gap:3px}#config.can-reorder .config select{padding:8px 2px}}

@@ -39,7 +39,49 @@ const PARTY_KEY='life-trail-party-v1';let partyRows=[],partyInitialized=false;
 function loadParty(){try{let a=JSON.parse(localStorage.getItem(PARTY_KEY));if(a&&Array.isArray(a.rows)&&a.rows.length){partyRows=a.rows.slice(0,6).map((r,i)=>[String(r[0]||'').slice(0,16),r[1]==='cpu'?'cpu':'human']);$('count').value=String(Math.max(1,Math.min(6,Number(a.count)||partyRows.length)));$('difficulty').value=['easy','normal','hard'].includes(a.difficulty)?a.difficulty:'normal';partyInitialized=true;return true}}catch{}return false}
 function captureParty(){[...$('config').querySelectorAll('.config')].forEach((r,i)=>partyRows[i]=[r.querySelector('input').value,r.querySelector('select').value]);}
 function saveParty(){captureParty();try{localStorage.setItem(PARTY_KEY,JSON.stringify({count:+$('count').value,rows:partyRows,difficulty:$('difficulty').value}));$('partySaved').textContent='参加者設定をこの端末に保存しました。'}catch{$('partySaved').textContent='この端末では設定を保存できません。'}}
-function setupConfig(){captureParty();document.querySelectorAll('.count-choice').forEach(b=>b.classList.toggle('chosen',b.textContent===$('count').value));$('config').replaceChildren();for(let i=0;i<+$('count').value;i++){let row=el('div','config'),av=el('span','avatar',i+1),input=el('input'),select=el('select');av.style.background=E.COLORS[i];input.maxLength=16;input.value=partyRows[i]?.[0]??(i===0?'あなた':'CPU '+i);input.setAttribute('aria-label','プレイヤー'+(i+1)+'の名前');for(let [value,label] of [['human','人間'],['cpu','CPU']]){let opt=el('option','',label);opt.value=value;select.append(opt)}select.value=partyRows[i]?.[1]||(i===0?'human':'cpu');select.setAttribute('aria-label','プレイヤー'+(i+1)+'の種類');row.append(av,input,select);$('config').append(row)}}
+function moveParty(index,offset){
+  const rows=[...$('config').querySelectorAll('.config')],next=index+offset;
+  if(next<0||next>=rows.length)return;
+  captureParty();
+  [partyRows[index],partyRows[next]]=[partyRows[next],partyRows[index]];
+  for(const i of [index,next]){
+    rows[i].querySelector('input').value=partyRows[i][0];
+    rows[i].querySelector('select').value=partyRows[i][1];
+  }
+  saveParty();
+}
+function setupConfig(){
+  captureParty();
+  const count=+$('count').value;
+  $('partyOrderHint').hidden=count<2;
+  document.querySelectorAll('.count-choice').forEach(b=>b.classList.toggle('chosen',b.textContent===$('count').value));
+  $('config').replaceChildren();
+  for(let i=0;i<count;i++){
+    let row=el('div','config'),av=el('span','avatar',i+1),input=el('input'),select=el('select');
+    av.style.background=E.COLORS[i];input.maxLength=16;
+    input.value=partyRows[i]?.[0]??(i===0?'あなた':'CPU '+i);
+    input.setAttribute('aria-label','プレイヤー'+(i+1)+'の名前');
+    for(let [value,label] of [['human','人間'],['cpu','CPU']]){
+      let opt=el('option','',label);opt.value=value;select.append(opt);
+    }
+    select.value=partyRows[i]?.[1]||(i===0?'human':'cpu');
+    select.setAttribute('aria-label','プレイヤー'+(i+1)+'の種類');
+    row.append(av,input,select);
+    if(count>1){
+      const order=el('div','party-order');
+      for(const [offset,arrow,word] of [[-1,'↑','上'],[1,'↓','下']]){
+        const b=el('button','party-move',arrow);
+        b.type='button';b.disabled=i+offset<0||i+offset>=count;
+        b.setAttribute('aria-label','プレイヤー'+(i+1)+'を'+word+'へ移動');
+        b.onclick=()=>moveParty(i,offset);
+        order.append(b);
+      }
+      row.append(order);
+    }
+    $('config').append(row);
+  }
+  $('config').classList.toggle('can-reorder',count>1);
+}
 let cameraMode=0;
 function openSetup(){hideRemaining();if(!partyInitialized){if(!loadParty()&&players.length){$('count').value=String(players.length);partyRows=players.map(p=>[p.name,p.cpu?'cpu':'human']);$('difficulty').value=difficulty}partyInitialized=true}setupConfig();$('cancel').hidden=!active;stopMusic();$('titlePreview').append($('boardFrame'));$('boardFrame').classList.add('title-board');$('setup').showModal();board.setMode(2);draw()}
 function closeSetup(){const frame=$('boardFrame');$('boardHome').before(frame);frame.classList.remove('title-board');$('setup').close();board.setMode(cameraMode);draw();unlockAudio();startMusic()}
@@ -51,6 +93,6 @@ function animateMove(p,from,to,ms,id){return new Promise(resolve=>{let start=per
 async function spin(){if(busy||!active||players[turn].done)return;unlockAudio();startMusic();busy=true;let id=epoch,p=players[turn],n=1+Math.floor(Math.random()*10);event(p.name+' のターン','ルーレットが回転中…');render();await rollMain(n);if(id!==epoch)return;let old=p.pos;p.visualPos=old;let paid=E.move(p,n),target=p.pos;let speed=pace===0?(p.cpu?500:720):pace===1?(p.cpu?300:440):180;showRemaining(target-old);event(p.name+' の移動','あと '+(target-old)+' マス · '+E.eventAt(p,Math.min(old+1,target))[0]);if(!await animateMove(p,old,target,(target-old)*speed+160,id))return;delete p.visualPos;setTimeout(hideRemaining,300);if(paid)moneySound(paid);let cashBeforeEvent=p.cash,before={children:p.children||0,houses:p.houses||0,partner:!!p.partner};let result=E.resolve(p);let detail=result.detail;if(paid&&result.type!=='pay')detail='通過給料 '+E.money(paid)+'。'+detail;if(result.choice){event(result.title,'人生の選択をしましょう。',paid,icons[result.type]);render();let selected=await showChoice(p,result.choice,id);if(id!==epoch)return;detail=(paid?'通過給料 '+E.money(paid)+'。':'')+selected}let eventCash=p.cash-cashBeforeEvent;if(eventCash){if(paid)await wait(420);moneySound(eventCash)}let gifts=E.celebration(players,p,before);if(gifts.total){let giftName=gifts.marriage?'結婚祝い':gifts.child?'出産・家族祝い':'新築祝い';detail+=' ／ '+giftName+' '+E.money(gifts.total)+'（'+gifts.payers.length+'人から各'+E.money(gifts.each)+'）';log(p.name+'：'+gifts.payers.join('、')+'から'+giftName+' '+E.money(gifts.total));if(eventCash)await wait(680);moneySound(gifts.total)}event(result.title, p.name+'：'+detail,(eventCash+gifts.total)||paid,icons[result.type]);if(eventCash&&paid)$('delta').title='給料 +'+E.money(paid)+' / イベント '+(eventCash>0?'+':'−')+E.money(Math.abs(eventCash));log(p.name+'：'+result.title+' — '+detail);render();await wait(p.cpu?550:1050);if(id!==epoch)return;if(players.every(x=>x.done)){active=false;busy=false;stopMusic();render();save();finish();return}do{turn++;if(turn>=players.length){turn=0;round++}}while(players[turn].done);busy=false;render();save();schedule()}
 function finish(){$('ranking').replaceChildren();[...players].sort((a,b)=>E.score(b)-E.score(a)).forEach((p,i)=>{let row=el('div','rank-row'),name=el('div','',String(i+1)+'位　'+p.name),score=el('strong','',E.money(E.score(p)));name.append(el('div','muted','現金 '+E.money(p.cash)+' / 資産 '+E.money(p.assets)+' / 幸福 '+p.happy+'点='+E.money(p.happy*E.HAPPINESS_VALUE)));row.append(name,score);$('ranking').append(row)});$('results').showModal()}
 paintWheel($('wheel'));
-for(let n=1;n<=6;n++){let b=el('button','count-choice',n);b.type='button';b.onclick=()=>{$('count').value=String(n);setupConfig();saveParty()};$('countButtons').append(b)}$('count').onchange=()=>{setupConfig();saveParty()};$('config').addEventListener('change',saveParty);$('difficulty').onchange=saveParty;$('setupForm').onsubmit=start;$('cancel').onclick=()=>{if(active){closeSetup();render();schedule()}};$('testGain').onclick=()=>{unlockAudio();moneySound(1,true);$('testGain').classList.add('test-playing');setTimeout(()=>$('testGain').classList.remove('test-playing'),650)};$('testLoss').onclick=()=>{unlockAudio();moneySound(-1,true);$('testLoss').classList.add('test-playing');setTimeout(()=>$('testLoss').classList.remove('test-playing'),1100)};$('spin').onclick=spin;$('new').onclick=()=>{if(busy)return;openSetup()};$('help').onclick=()=>{$('rules').showModal()};$('closeRules').onclick=()=>$('rules').close();$('again').onclick=()=>{$('results').close();openSetup()};$('choice').addEventListener('cancel',e=>e.preventDefault());$('setup').addEventListener('cancel',e=>{e.preventDefault();if(active){closeSetup();schedule()}});$('speed').onclick=()=>{pace=(pace+1)%3;$('speed').textContent=['移動：ゆっくり','移動：ふつう','移動：速い'][pace]};$('music').onclick=()=>{music=!music;$('music').querySelector('span').textContent=music?'ON':'OFF';if(music)startMusic();else stopMusic()};$('sound').onclick=()=>{sound=!sound;$('sound').querySelector('span').textContent=sound?'ON':'OFF';if(sound)beep()};$('showHistory').onclick=()=>{allLogs=true;render();$('historyDialog').showModal()};$('closeHistory').onclick=()=>$('historyDialog').close();$('historyToggle').onclick=()=>{allLogs=!allLogs;$('historyToggle').textContent=allLogs?'閉じる':'一覧';render()};$('plus').onclick=()=>board.zoom(.15);$('minus').onclick=()=>board.zoom(-.15);$('camera').onchange=()=>{cameraMode=+$('camera').value;board.setMode(cameraMode);$('mapGuide').hidden=cameraMode!==2;$('tileInfo').classList.remove('shown')};new ResizeObserver(draw).observe(canvas);
+for(let n=1;n<=6;n++){let b=el('button','count-choice',n);b.type='button';b.onclick=()=>{$('count').value=String(n);setupConfig();saveParty()};$('countButtons').append(b)}$('count').onchange=()=>{setupConfig();saveParty()};$('config').addEventListener('change',saveParty);$('difficulty').onchange=saveParty;$('setupForm').onsubmit=start;$('cancel').onclick=()=>{if(active){closeSetup();render();schedule()}};$('spin').onclick=spin;$('new').onclick=()=>{if(busy)return;openSetup()};$('help').onclick=()=>{$('rules').showModal()};$('closeRules').onclick=()=>$('rules').close();$('again').onclick=()=>{$('results').close();openSetup()};$('choice').addEventListener('cancel',e=>e.preventDefault());$('setup').addEventListener('cancel',e=>{e.preventDefault();if(active){closeSetup();schedule()}});$('speed').onclick=()=>{pace=(pace+1)%3;$('speed').textContent=['移動：ゆっくり','移動：ふつう','移動：速い'][pace]};$('music').onclick=()=>{music=!music;$('music').querySelector('span').textContent=music?'ON':'OFF';if(music)startMusic();else stopMusic()};$('sound').onclick=()=>{sound=!sound;$('sound').querySelector('span').textContent=sound?'ON':'OFF';if(sound)beep()};$('showHistory').onclick=()=>{allLogs=true;render();$('historyDialog').showModal()};$('closeHistory').onclick=()=>$('historyDialog').close();$('historyToggle').onclick=()=>{allLogs=!allLogs;$('historyToggle').textContent=allLogs?'閉じる':'一覧';render()};$('plus').onclick=()=>board.zoom(.15);$('minus').onclick=()=>board.zoom(-.15);$('camera').onchange=()=>{cameraMode=+$('camera').value;board.setMode(cameraMode);$('mapGuide').hidden=cameraMode!==2;$('tileInfo').classList.remove('shown')};new ResizeObserver(draw).observe(canvas);
 document.addEventListener('pointerdown',()=>{unlockAudio();if(!$('setup').open)startMusic()});
 if(!restore()){players=[E.createPlayer('あなた',false,0),E.createPlayer('CPU 1',true,1),E.createPlayer('CPU 2',true,2),E.createPlayer('CPU 3',true,3)];render()}openSetup()
