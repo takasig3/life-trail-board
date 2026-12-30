@@ -3,9 +3,9 @@
 // facade, roof shell, stone plinth, rounded glass, and furnishings are meshed.
 window.buildLifeHouse=function(x,z,seed,api){
  const {height,clear,box,quad,cone,sphere}=api,rand=n=>((Math.sin(n*77.13+83.2)*43758.5453)%1+1)%1;
- const y=height(x,z),s=.91+rand(seed)*.28,kind=seed%5;
+ const y=height(x,z),s=.85+rand(seed)*.31,kind=seed%5;
  const wall=['#ffe0ac','#f7c3ab','#bde8f1','#fff0c4','#e6c8f6'][seed%5],trim='#fff1db',roof=['#d95139','#346eac','#efad2d','#8b65bf','#2ca8ad'][Math.floor(seed/5)%5],wood=['#b8673c','#3b87a8','#529654','#a264b7','#bc7636'][seed%5];
- const w=(kind===3?3.65:3.05)*s,d=(kind===2?3.15:2.65)*s,h=(kind===1?2.85:kind===4?2.1:2.35)*s;
+ const w=(kind===3?3.65:3.05)*s,d=(kind===2?3.15:2.65)*s,h=(kind===1?3.10:kind===4?2.1:2.55)*s;
  // The front is alternately reversed to bring decorated facades toward the road.
  let yaw=0;if(clear(x,z-d/2)<clear(x,z+d/2))yaw=Math.PI;
  if(clear(x+w/2,z)+.4<Math.min(clear(x,z-d/2),clear(x,z+d/2)))yaw=Math.PI/2;
@@ -23,11 +23,12 @@ window.buildLifeHouse=function(x,z,seed,api){
    for(let j=0;j<n;j++){let a=roofPt(0,j),b=roofPt(0,j+1),c=roofPt(8,j+1),d=roofPt(8,j);Q(a,b,c,d,col)}
    for(let j=0;j<n;j++){let a=roofPt(0,j),b=roofPt(0,j+1),c=roofPt(8,j),d=roofPt(8,j+1);Q([b[0],Y-.10,b[2]],b,a,[a[0],Y-.10,a[2]],trim);Q([d[0],Y-.10,d[2]],[c[0],Y-.10,c[2]],c,d,trim)}
    for(let side of [-1,1])B(0,Y-.10,side*D/2,W+.06,.13,.16,trim);
-   for(let k=0;k<Math.ceil(W/.37);k++)S(-W/2+.2+k*.37,Y+R+.035,0,.22,.10,.13,col);
+   for(let k=0;k<Math.ceil(W/.37);k++)S(-W/2+.2+k*.37,Y+R+.025,0,.22,.062,.09,col);
  }
  function arch(cx,cy,cz,ww,hh,col,depth=.07){let r=ww/2,top=cy+hh-r;B(cx,cy,cz,ww,hh-r,depth,col);for(let i=0;i<10;i++){let a=i*Math.PI/10,b=(i+1)*Math.PI/10,p=[cx+Math.cos(a)*r,top+Math.sin(a)*r,cz+depth/2],q=[cx+Math.cos(b)*r,top+Math.sin(b)*r,cz+depth/2];Q([cx,top,cz+depth/2],p,q,[cx,top,cz+depth/2],col)}}
  function window(cx,cy,cz,ww,hh,shutters=true){
-   arch(cx,cy,cz,ww+.17,hh+.15,trim,.11);arch(cx,cy+.07,cz+.07,ww,hh,'#6ca8ce',.08);
+   if(kind===0||kind===2){arch(cx,cy,cz,ww+.17,hh+.15,trim,.11);arch(cx,cy+.07,cz+.07,ww,hh,'#6ca8ce',.08)}
+   else{B(cx,cy,cz,ww+.17,hh+.15,.11,trim);B(cx,cy+.07,cz+.07,ww,hh,.08,'#6ca8ce');}
    B(cx,cy+.09,cz+.14,.045,hh-.09,.035,trim);B(cx,cy+.36*hh,cz+.14,ww,.045,.035,trim);
    B(cx,cy-.07,cz+.12,ww+.30,.10,.28,'#eee1c5');
    if(shutters){for(let side of [-1,1]){let a=cx+side*(ww*.5+.16);B(a,cy+.02,cz+.1,.22,hh*.83,.10,wood);for(let j=1;j<=4;j++)B(a,cy+.03+j*hh*.15,cz+.17,.18,.025,.022,trim)}}
@@ -46,7 +47,7 @@ window.buildLifeHouse=function(x,z,seed,api){
  if(kind===1){ // small bell tower, arched opening and domed roof
    let a=w*.29,b=-d*.25;C(a,.3,b,.62*s,h+.75,'#fff0c4',20,.96);C(a,h+.88,b,.67*s,.15,trim,20,1);S(a,h+1.22,b,.66*s,.62*s,.66*s,roof,2);S(a,h+1.85,b,.09,.13,.09,'#ffd35e',1)
  }else{B(w*.25,h+.76,-.57,.38,.88,.38,'#bd7960');B(w*.25,h+1.60,-.57,.52,.13,.50,trim)}
- if(kind===3||kind===4){ // Curved striped awning on the boutique.
+ if(kind===3||(kind===4&&rand(seed+17)>.65)){ // Curved striped awning on the boutique.
    let Y=1.77*s;for(let i=0;i<7;i++){let l=-.94+i*.27,r=l+.27,col=i%2?'#fff4d6':roof;
      for(let j=0;j<4;j++){let t=j/4,u=(j+1)/4,p=front+.08+t*.69,q=front+.08+u*.69;Q([l,Y-.29*t*t,p],[l,Y-.29*u*u,q],[r,Y-.29*u*u,q],[r,Y-.29*t*t,p],col)}
      S(l+.135,Y-.31,front+.78,.135,.11,.07,col)

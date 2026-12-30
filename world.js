@@ -24,6 +24,7 @@ const lifePalette={
 '#a1bb79':'#90d063','#a4bd7f':'#91d164','#9db87b':'#90d063','#75965d':'#6ebd69','#73965f':'#74bf6b','#7e9e68':'#79c36d','#a6bd83':'#95d57b','#a5bc80':'#98d57a','#b0c38a':'#a3d881','#b1b99c':'#9cd487','#abb49a':'#a6d78e','#b7c1a3':'#a0d28a',
 '#e9d8b9':'#ffdf9d','#d8e2e0':'#b9e6f5','#e8c3ae':'#ffc5ad','#f1e5ce':'#fff0bc','#875745':'#da6b44','#a66a51':'#df8860','#58666a':'#416c9b','#a5b6bc':'#86b9e5','#c5bfab':'#f3d48d','#b4cbd0':'#aff0e0','#d1d5ca':'#e0e2fb',
 '#356b3c':'#3ba75e','#426f42':'#55ba55','#578349':'#74cb60','#4c7946':'#5cba5d','#305a3a':'#238d5b','#3c6a43':'#38a866','#397d4c':'#47b66b','#5b9255':'#6bc773','#47784c':'#61bf67','#528c54':'#6acc64','#659b62':'#91d974','#46a5c4':'#34bce7','#6cb8ce':'#60c5ea','#e9d6a0':'#f9dc8c','#85948b':'#83b6a0','#6f8968':'#68ac79','#515659':'#587b97','#515b60':'#587b97','#c5c3b9':'#e8edf0','#c2c4bd':'#dae5e7','#b8b3a0':'#d7e3d8','#72543a':'#996342','#597b8a':'#57aee6','#7ea9bc':'#79c6f2','#416b80':'#488dd0','#6c9bab':'#6db9e9','#5e8596':'#569ed5','#385e6c':'#3177b5','#7ca366':'#97d273','#73a96e':'#83d067','#629b56':'#57b966','#be9668':'#eac17c','#f5d57c':'#ffd95e','#e0c9a2':'#ffe3b8'};
+Object.assign(lifePalette,{'#a1bb79':'#83b76b','#a4bd7f':'#8bbe72','#9db87b':'#7fb368','#75965d':'#71a667','#73965f':'#6ca064','#7e9e68':'#7aab71','#a6bd83':'#9fc18b','#a5bc80':'#98be85','#b0c38a':'#a8c493','#b1b99c':'#a2bb89','#abb49a':'#9eb684','#b7c1a3':'#aec497','#ffe0ac':'#f3d8b2','#f7c3ab':'#eabeaa','#bde8f1':'#bbd7dc','#fff0c4':'#f3e4c3','#e6c8f6':'#ded0e5','#d95139':'#c26c52','#346eac':'#4c7b99','#efad2d':'#d4ac5d','#8b65bf':'#927da8','#2ca8ad':'#4b9590','#4ba83e':'#519149','#67b63f':'#699f4d','#77c34c':'#84ac5c','#48a34b':'#4c8755','#238d5b':'#367650','#38a866':'#438457','#47b66b':'#508e5f','#6bc773':'#70a466'});
 window.lifeColor=c=>lifePalette[c]||c;
 window.buildLifeWorld=function(route,clear,box,cone,roof,quad,sign,sphere){
 const h=route.height,rand=n=>((Math.sin(n*91.13+34.2)*43758.5453)%1+1)%1;
@@ -31,12 +32,16 @@ const B=(x,y,z,w,a,d,c,yaw=0)=>box(x,y+h(x,z),z,w,a,d,c,yaw);
 const C=(x,y,z,r,a,c,n=10)=>cone(x,y+h(x,z),z,r,a,c,n);
 const R=(x,y,z,w,d,a,c)=>roof(x,y+h(x,z),z,w,d,a,c);
 function crown(x,y,z,rx,ry,rz,col,seed){sphere(x,y,z,rx,ry,rz,col,0)}
-function tree(x,z,k=1){let seed=Math.abs(Math.round(x*72+z*31)),g=h(x,z),r=rand(seed),t=(1.15+r*.48)*k,close=clear(x,z)<9;
-cone(x,g,z,.18*k,t+1.05*k,'#896044',10,.57);
-if(r>.20){let cols=['#4ba83e','#67b63f','#77c34c','#48a34b'];sphere(x,g+t+.92*k,z,.99*k,1.04*k,.93*k,cols[seed%4],close?2:0);
-let n=close?8:3;for(let i=0;i<n;i++){let a=i*2.4+seed,rr=(i===0?.22:.6)*k,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr,cy=g+t+(.64+rand(seed+i)*.80)*k,rad=(.58+rand(seed+i*19)*.21)*k;sphere(px,cy,pz,rad,rad*.95,rad,cols[i%4],close?1:0)}
-}else{for(let i=0;i<4;i++){let rr=(1.02-i*.19)*k;sphere(x,g+(.83+i*.56)*k,z,rr,.80*k,rr,['#238d5b','#38a866','#47b66b','#6bc773'][i],0)}}
-}
+function tree(x,z,k=1){let seed=Math.abs(Math.round(x*72+z*31)),g=h(x,z),r=rand(seed),t=(1.32+r*.75)*k,close=clear(x,z)<10;
+cone(x,g,z,.19*k,t+.83*k,'#896044',10,.44);
+if(r>.24){
+let cols=['#4ba83e','#67b63f','#77c34c','#48a34b'],base=cols[seed%4],lean=(rand(seed+311)-.5)*.50*k;
+sphere(x+lean,g+t+1.01*k,z,.88*k,1.17*k,.91*k,base,close?2:0);
+let n=close?7:4;for(let i=0;i<n;i++){let a=i*2.399+seed,rr=(.37+rand(seed+i*17)*.47)*k,px=x+lean+Math.cos(a)*rr,pz=z+Math.sin(a)*rr,cy=g+t+(.50+rand(seed+i*9)*1.19)*k,rad=(.49+rand(seed+i*19)*.28)*k;
+sphere(px,cy,pz,rad*(.90+rand(seed+i*23)*.3),rad*(1.02+rand(seed+i*13)*.48),rad,cols[(seed+i)%4],close?1:0)}
+}else{
+for(let i=0;i<4;i++){let rr=(.94-i*.19)*k,yy=g+(.68+i*.57)*k;cone(x,yy,z,rr,1.15*k,['#238d5b','#38a866','#47b66b','#6bc773'][i],12,.10)}
+}}
 function flowers(x,z,y,n=5){for(let j=0;j<n;j++){let a=j*2.4,xx=x+Math.cos(a)*.27,zz=z+Math.sin(a)*.21;B(xx,y,zz,.052,.15,.052,'#4f9b48');sphere(xx,h(xx,zz)+y+.18,zz,.105,.085,.105,['#ffd34d','#f76b9c','#ff866b','#fff4b5'][j%4],0)}}
 function tint(col,v){return '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(col.slice(i,i+2),16)+v)).toString(16).padStart(2,'0')).join('')}
 function tiledRoof(x,y,z,w,d,a,col,detail){let g=h(x,z),Y=y+g;
@@ -50,12 +55,12 @@ function building(x,z,k){let height=2.6+rand(k)*5.6,col=['#a5b6bc','#c5bfab','#b
 function park(x,z){let yy=h(x,z);B(x,.05,z,3.6,.08,3.6,'#f3d7aa');cone(x,yy+.13,z,1.13,.20,'#e8e8d7',24,1);cone(x,yy+.34,z,.98,.06,'#51c7eb',24,1);cone(x,yy+.40,z,.20,.75,'#d9f3f9',15,.8);cone(x,yy+.95,z,.50,.15,'#e7f5e9',20,1);sphere(x,yy+1.17,z,.13,.38,.13,'#a8eff9',0);for(let i=0;i<5;i++){let a=i*2*Math.PI/5;let xx=x+Math.cos(a)*.43,zz=z+Math.sin(a)*.43;sphere(xx,yy+.74,zz,.065,.32,.065,'#9de6f4',0)}for(let side of [-1,1]){B(x+side*1.35,.15,z,.45,.18,.92,'#b67b42');B(x+side*1.50,.33,z,.13,.43,.92,'#b67b42');flowers(x+side*1.2,z+.9,.13,3)}}
 function lamp(x,z){B(x,0,z,.27,.12,.27,'#53748a');cone(x,h(x,z)+.12,z,.075,1.42,'#425e7d',10,.76);sphere(x,h(x,z)+1.67,z,.17,.23,.17,'#fff6bb',0);cone(x,h(x,z)+1.87,z,.21,.13,'#425e7d',10,.25)}
 const reserved=(x,z)=> (Math.hypot(x-87,z+15)<11||Math.hypot(x-94,z-17)<12||Math.hypot(x-23,z-50)<9||Math.hypot(x+48,z-19)<7||z>43);
-for(let z=-47;z<44;z+=5.7)for(let x=-49;x<103;x+=5.7){let k=Math.abs(Math.round((x+z*12)*17)),r=rand(k),d=clear(x,z);if(d<4.45||reserved(x,z)||r<.11)continue;let area=route.zone(x,z);if(area==='都市・商業'&&r>.26){if(r>.65)house(x,z,k);else building(x,z,k)}else if(area==='山岳・森林'||area==='田園・公園'){tree(x,z,1+r*.6);if(r>.6)tree(x+1,z+.7,.72)}else if(area==='住宅・学園'&&r>.26)house(x,z,k);else if(area==='海岸・リゾート'){if(r>.5)house(x,z,k);else tree(x,z,.95)}else if(r>.59)house(x,z,k);else if(r>.28)park(x,z);else tree(x,z)}
+for(let zz=-47;zz<44;zz+=5.7)for(let xx=-49;xx<103;xx+=5.7){let k=Math.abs(Math.round((xx+zz*12)*17)),r=rand(k),x=xx+(rand(k+123)-.5)*1.35,z=zz+(rand(k+426)-.5)*1.35,d=clear(x,z);if(d<5.0||reserved(x,z)||r<.10)continue;let area=route.zone(x,z);if(area==='都市・商業'&&r>.26){if(r>.65)house(x,z,k);else building(x,z,k)}else if(area==='山岳・森林'||area==='田園・公園'){tree(x,z,1+r*.6);if(r>.6)tree(x+1,z+.7,.72)}else if(area==='住宅・学園'&&r>.26)house(x,z,k);else if(area==='海岸・リゾート'){if(r>.5)house(x,z,k);else tree(x,z,.95)}else if(r>.59)house(x,z,k);else if(r>.28)park(x,z);else tree(x,z)}
 for(let i=0;i<route.points.length;i+=3){let p=route.points[i],x=p.x+Math.cos(p.yaw)*2.8,z=p.z-Math.sin(p.yaw)*2.8;if(clear(x,z)>2.45)lamp(x,z)}
 // Roadside infrastructure: raised curbs, stone barriers, guardrails and trees along curves.
 function railSegment(a,b,width,col){let dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,w=width/2,len=Math.hypot(dx,dz)||1,nx=-dz/len*w,nz=dx/len*w;quad([a.x+nx,a.y,a.z+nz],[b.x+nx,b.y,b.z+nz],[b.x-nx,b.y,b.z-nz],[a.x-nx,a.y,a.z-nz],col)}
 const routes=[{at:route.at,start:0,end:route.points.length-1},...Engine.branches.map(b=>({at:route.branch(b).at,start:b.start,end:b.end}))];
-for(let rr of routes)for(let i=rr.start;i<rr.end;i+=1){let a=rr.at(i),b=rr.at(i+1),area=route.zone(a.x,a.z);for(let side of [-1,1]){let shift=(p,d,y)=>{let x=p.x+Math.cos(p.yaw)*d*side,z=p.z-Math.sin(p.yaw)*d*side;return {x,z,y:h(x,z)+y}};
+for(let rr of routes)for(let i=rr.start;i<rr.end;i+=1){let a=rr.at(i),b=rr.at(i+1),area=route.zone(a.x,a.z);if(a.y-h(a.x,a.z)>.15||b.y-h(b.x,b.z)>.15)continue;for(let side of [-1,1]){let shift=(p,d,y)=>{let x=p.x+Math.cos(p.yaw)*d*side,z=p.z-Math.sin(p.yaw)*d*side;return {x,z,y:h(x,z)+y}};
 let A=shift(a,2.20,.17),B2=shift(b,2.20,.17);
 if(clear(A.x,A.z)>1.95&&clear(B2.x,B2.z)>1.95){railSegment(A,B2,.27,area==='都市・商業'?'#a7aaa5':'#b4b6a7');if(area==='山岳・森林'||area==='海岸・リゾート'){let aa=shift(a,2.5,.79),bb=shift(b,2.5,.79);if(clear(aa.x,aa.z)>2.25&&clear(bb.x,bb.z)>2.25){railSegment(aa,bb,.16,'#cbd0ce');box(aa.x,aa.y-.68,aa.z,.13,.69,.13,'#99a5a5')}}else if(i%3===0){let t=shift(a,2.95,.03);if(clear(t.x,t.z)>2.7){B(t.x,t.y-h(t.x,t.z),t.z,.42,.17,.42,'#a5aea2');B(t.x,.18,t.z,.09,1.53,.09,'#596d71');B(t.x+.20,1.61,t.z,.43,.11,.19,'#50646d');B(t.x+.32,1.56,t.z,.20,.06,.2,'#f4e6bc')}}}
 if(i%2===0&&area==='住宅・学園'){let q=shift(a,3.1,0);if(clear(q.x,q.z)>2.9)sphere(q.x,h(q.x,q.z)+.17,q.z,.32,.23,.31,'#78c75a',0)}

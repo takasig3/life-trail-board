@@ -15,10 +15,10 @@ float shade(vec3 n){if(uShadowEnabled<.5)return 1.;vec3 p=vLight.xyz/vLight.w*.5
 void main(){vec3 n=normalize(vNormal);vec3 base=vColor*texture2D(uTex,vUV).rgb;float detail=1.-smoothstep(25.,93.,vDepth);
 if(vUV.x>.995&&vUV.y>.79){base=vColor;float id=floor((vUV.y-.8)/.009+.5);if(vUV.y<.95&&uMaterialsReady>.5&&id>=0.&&id<16.){
 vec2 pos=abs(n.y)>.40?vWorld.xz:vec2(abs(n.x)>.6?vWorld.z:vWorld.x,vWorld.y);
-float scale=id>=2.&&id<=6.?.36:id==7.?.48:id==8.?1.05:id==9.?.76:id==11.?.15:id==0.?.52:.75;
+float scale=id>=2.&&id<=6.?.78:id==7.?.48:id==8.?1.05:id==9.?.76:id==11.?.15:id==0.?.52:.75;
 vec2 cell=vec2(mod(id,4.),floor(id/4.));vec2 uv=(cell+.025+fract(pos*scale)*.95)*.25;
-vec3 scanned=texture2D(uMaterials,uv).rgb;float strength=id>=2.&&id<=6.?.72:id==7.?.32:id==8.?.55:id==11.?.48:id==14.?.25:.32;
-float lum=dot(scanned,vec3(.299,.587,.114));base=mix(vColor,vColor*(.55+lum*.82),strength*detail)+scanned*.06*detail;if((id>=2.&&id<=6.)||id==7.||id==8.||id==11.)base=mix(base,scanned*1.06,strength*detail*.67);
+vec3 scanned=texture2D(uMaterials,uv).rgb;float strength=id>=2.&&id<=6.?.72:id==7.?.22:id==8.?.55:id==11.?.48:id==14.?.25:.32;
+float lum=dot(scanned,vec3(.299,.587,.114));base=mix(vColor,vColor*(.55+lum*.82),strength*detail)+scanned*.06*detail;if((id>=2.&&id<=6.)||id==7.||id==8.||id==11.)base=mix(base,scanned*1.06,strength*detail*.44);
 }else{float g=hash(floor(vWorld*36.))-.5;base*=1.+detail*g*.018;}}
  float sun=max(0.,dot(n,normalize(vec3(-.45,.88,.35))));float sh=shade(n);float hemi=.62+.21*(n.y*.5+.5);vec3 lit=base*(hemi+.38*sun*sh);lit+=base*vec3(.035,.045,.065)*(1.-sun);if(vUV.x>.995&&vUV.y>.79){float shine=pow(max(0.,dot(n,normalize(vec3(-.35,.95,.32)))),13.);lit+=vec3(.10,.095,.075)*shine*sh;}if(vUV.x<.995||vUV.y<.79)lit=base*(.91+.09*sh);float fog=smoothstep(37.,175.,vDepth)*(1.-uOverview);gl_FragColor=vec4(mix(lit,vec3(.64,.85,.96),fog*.88),1.);}`;
 const fallbackVS='attribute vec3 aPos;attribute vec3 aNormal;attribute vec2 aUV;attribute vec3 aColor;uniform mat4 uVP;varying vec2 vUV;varying vec3 vColor;varying float vDepth;void main(){gl_Position=uVP*vec4(aPos,1.);vUV=aUV;vColor=aColor*(.74+.26*max(dot(normalize(aNormal),normalize(vec3(-.45,.88,.35))),0.));vDepth=gl_Position.w;}';
@@ -45,15 +45,15 @@ const route=makeLifeRoute(events.length),points=route.points,branchRoutes=E.bran
 box(25,-1.65,10,260,.1,260,'#6cb8ce');
 for(let x=-77;x<112;x+=2.5)for(let z=-76;z<49;z+=2.5){let pts=[[x,z],[x,z+2.5],[x+2.5,z+2.5],[x+2.5,z]].map(([a,b])=>[a,route.height(a,b),b]);let area=route.zone(x,z),col=area==='山岳・森林'?['#75965d','#73965f','#7e9e68']:area==='海岸・リゾート'?['#a6bd83','#a5bc80','#b0c38a']:area==='都市・商業'?['#b1b99c','#abb49a','#b7c1a3']:['#a1bb79','#a4bd7f','#9db87b'];col=col[Math.abs(Math.round(x*13+z*7))%3];if(z<-48||x<-53)col=route.height(x,z)>9?'#85948b':'#75965d';quad(...pts,col)}
 function ribbon(rr,i,width,gap,y,col,uv=white){
-let pairs=rr.strip(i,width,gap,6).map(pair=>pair.map(p=>[p[0],route.height(p[0],p[1])+y,p[1]]));
+let pairs=rr.surfaceStrip(i,width,gap,6,uv!==white).map(pair=>pair.map(p=>[p[0],p[1]+y,p[2]]));
 for(let j=0;j<pairs.length-1;j++){let [a,b]=pairs[j],[d,c]=pairs[j+1];if(uv===white){quad(c,b,a,d,col);continue}// Route sections are camera-right, camera-left in increasing travel order.
 // Put the top of the artwork at the forward edge, left on the driver's left.
 let [r,v,l,t]=uv,n=pairs.length-1,va=t+(v-t)*j/n,vb=t+(v-t)*(j+1)/n;
 tri(a,d,c,col,[[l,va],[l,vb],[r,vb]]);tri(a,c,b,col,[[l,va],[r,vb],[r,va]])}
 
 }
-points.forEach((p,i)=>{ribbon(route,i,4.65,0,.14,'#a7b5c2');ribbon(route,i,4.25,0,.155,'#fff4dc');ribbon(route,i,4.07,0,.17,'#f4e9d1');ribbon(route,i,3.38,.022,.22,'#ffffff',tileUV[i])});
-let tileOffset=events.length;const alternateTiles=[];for(let b of branchRoutes){let rr=b.route;for(let k=b.start;k<=b.end;k++){ribbon(rr,k,4.65,0,.141,'#a7b5c2');ribbon(rr,k,4.25,0,.156,'#fff4dc');ribbon(rr,k,4.07,0,.171,'#f4e9d1');if(k===b.start||k===b.end)continue;let p=rr.at(k),w=Math.min(3.38,Math.max(1.65,route.distance(p.x,p.z)-.5));ribbon(rr,k,w,.022,.225,'#ffffff',tileUV[tileOffset]);alternateTiles.push({...p,index:tileOffset});tileOffset++}}
+points.forEach((p,i)=>{ribbon(route,i,4.65,0,.14,'#a7b5c2');ribbon(route,i,4.25,0,.155,'#fff4dc');ribbon(route,i,4.07,0,.17,'#f4e9d1');ribbon(route,i,3.38,.022,.29,'#ffffff',tileUV[i])});
+let tileOffset=events.length;const alternateTiles=[];for(let b of branchRoutes){let rr=b.route;for(let k=b.start;k<=b.end;k++){ribbon(rr,k,4.65,0,.141,'#a7b5c2');ribbon(rr,k,4.25,0,.156,'#fff4dc');ribbon(rr,k,4.07,0,.171,'#f4e9d1');if(k===b.start||k===b.end)continue;let p=rr.at(k),w=3.38;ribbon(rr,k,w,.022,.29,'#ffffff',tileUV[tileOffset]);alternateTiles.push({...p,index:tileOffset});tileOffset++}}
 buildLifeWorld(route,clear,(x,y,z,w,h,d,c,a)=>box(x,y,z,w,h,d,c,white,a),cone,roof,(a,b,c,d,col,solid)=>quad(a,b,c,d,col),(a,b,c,d)=>quad(a,b,c,d,'#ffffff',goalSignUV),sphere);
 const chunksMap=new Map();for(let i=0;i<mesh.length;i+=33){let x=(mesh[i]+mesh[i+11]+mesh[i+22])/3,z=(mesh[i+2]+mesh[i+13]+mesh[i+24])/3,kx=Math.floor(x/14),kz=Math.floor(z/14),key=kx+','+kz;let ch=chunksMap.get(key);if(!ch){ch={x:(kx+.5)*14,z:(kz+.5)*14,vertices:[]};chunksMap.set(key,ch)}for(let j=0;j<33;j++)ch.vertices.push(mesh[i+j])}
 const chunks=[],staticBuffer=gl.createBuffer(),staticCount=mesh.length/11,verts=new Float32Array(mesh.length);let offset=0;for(let ch of chunksMap.values()){verts.set(ch.vertices,offset);chunks.push({x:ch.x,z:ch.z,start:offset/11,count:ch.vertices.length/11});offset+=ch.vertices.length}chunksMap.clear();mesh=[];gl.bindBuffer(gl.ARRAY_BUFFER,staticBuffer);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);const dynamicBuffer=gl.createBuffer();
