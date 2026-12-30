@@ -54,5 +54,5 @@ faces=[];players.forEach((p,i)=>car(p,i,players,turn));if(wild)wildlife.draw(t,c
 function pick(x,y){let r=canvas.getBoundingClientRect(),best=-1,d=Infinity;tileCenters.forEach((p,i)=>{let k=Math.hypot(p[0]-x+r.left,p[1]-y+r.top);if(p[2]>.3&&k<d){best=i;d=k}});if(d<Math.min(65,Math.max(14,zoom*8))&&best>=0)onTile(best)}
 function scale(f){zoom=Math.max(mode===2?.72:.65,Math.min(mode===2?11:1.85,zoom*f));dirty=true}
 lifeGestures(canvas,{tap:pick,scale,drag(dx,dy){if(mode===2){let k=220/zoom/Math.max(1,H);mapX=Math.max(-65,Math.min(105,mapX-dx*k));mapZ=Math.max(-70,Math.min(60,mapZ-dy*k));dirty=true;first=true}else if(mode===0){yaw+=dx*.009;dirty=true}}});
-requestAnimationFrame(frame);return {draw(){dirty=true},zoom(d){scale(Math.exp(d*(mode===2?2.1:1)))},setMode(n){mode=n;follow=n!==2;zoom=1;mapX=0;mapZ=0;first=true;dirty=true;return mode}}
+requestAnimationFrame(frame);return {refreshTiles(){allEvents.splice(0,allEvents.length,...E.events,...E.branches.flatMap(b=>b.events));tileImages.forEach((cv,i)=>LifeTileArt.paint(cv.getContext("2d"),allEvents[i],i));dirty=true},draw(){dirty=true},zoom(d){scale(Math.exp(d*(mode===2?2.1:1)))},setMode(n){mode=n;follow=n!==2;zoom=1;mapX=0;mapZ=0;first=true;dirty=true;return mode}}
 };

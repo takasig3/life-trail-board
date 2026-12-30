@@ -22,6 +22,59 @@ const branches=[
 branches[0].events.push(['遊園地の企画を立ち上げた','chance',0],['イベント会場の設備費','cost',-45],['新商品の口コミが広がる','income',88],['スポーツ選手のスポンサーになる','cost',-40],['仕事の成果が評価された','raise',0],['アートフェスで作品が売れた','income',78],['新しい仲間と事業を始めた','chance',0],['地域の企業から契約金','income',92],['展望レストランで友人と祝う','happy',5]);
 branches[1].events.push(['山のロッジで宿泊','cost',-32],['海岸の写真が雑誌に掲載','income',68],['海のアクティビティを楽しむ','happy',5],['船の整備に費用がかかった','cost',-45],['港のスポーツ大会で腕試し','sport',0],['海辺の古い工房で宝物発見','treasure',0],['旅先で出会った仲間と再会','happy',6]);
 branches.forEach(b=>{b.start=remap[b.start];b.end=remap[b.end]});
+// Replay variants: keep all tile types, junctions and mandatory stops unchanged.
+const templates=[events,...branches.map(b=>b.events)].map(list=>list.map(e=>e.slice()));
+const variableTypes=new Set(['income','cost','happy','chance','sport','treasure']);
+const variantBank={
+ school:{
+ income:['文化祭の作品が売れた','読書感想文で賞を取った','近所の花屋を手伝った','プログラミング大会で入賞','フリーマーケットでお小遣い'],
+ cost:['修学旅行のお土産を買った','新しい部活のユニフォーム','図鑑と文房具を購入','遠足でお弁当を忘れた','ゲームの大会に参加'],
+ happy:['放課後に友達と遊んだ','学校の劇で拍手をもらった','初めて星座を見つけた','動物園で大好きな動物に会った','夏休みに秘密基地を作った']},
+ work:{
+ income:['商店街の動画が話題に','副業のイラストが売れた','職場の改善提案で表彰','週末のパン販売が好評','ネットショップで注文殺到','地元の大会で賞金獲得','自作の家具が売れた','写真素材の利用料が入った','地域イベントの司会を務めた','新商品の試作が採用された','カフェの手伝いで謝礼','会社の社内賞を受賞'],
+ cost:['新しいスーツを仕立てた','引っ越しの費用がかかった','スマホを落として修理','仕事の研修に参加した','ライブのチケットを購入','自転車を買い替えた','友人の新築祝いを贈った','料理教室に通い始めた','洗濯機の修理代を払った','家電の保証が切れていた','旅先で財布をなくした','人気レストランで食事した'],
+ happy:['休日に海辺でピクニック','友人と小さなバンドを結成','街のイルミネーションを見た','初めて陶芸に挑戦した','公園で保護犬と触れ合った','野外映画祭を楽しんだ','夜景のきれいな展望台へ','地元の花火大会を満喫','休日にパンを焼いた','新しい趣味の仲間ができた'],
+ chance:['地域の新サービスを提案','自作アプリを発表した','新ブランドの企画に挑戦','世界の料理コンテストに挑戦'],
+ sport:['テニスの市民大会に参加','フットサル大会に出場','スケート大会に挑戦','バスケットボール大会へ'],
+ treasure:['古書店で希少な本を発見','蚤の市で素敵な時計を発見','小さな工房で限定品を発見']},
+ mature:{
+ income:['手作りジャムが人気商品に','長年の研究が地域で表彰','趣味の教室で講師を務めた','農園の収穫物を販売した','旅行の記事を執筆した','地域の工芸品を海外に販売','空き時間の相談業が好評','楽器の演奏依頼を受けた','古いカメラが高値で売れた','親しい人から仕事の紹介','庭の手入れの依頼を受けた','写真集の注文が増えた'],
+ cost:['庭のウッドデッキを修理','給湯器の交換が必要に','家族旅行の宿を予約した','大切な楽器をメンテナンス','台風で庭の柵が壊れた','友人と温泉旅行に出発','車のバッテリーを交換した','記念日に花束を購入','地域のお祭りに寄付した','古い家具を修復した','新しい趣味の道具を購入','旅先でコートを買った'],
+ happy:['家族で手作りの夕食を楽しむ','久しぶりに同窓会に出席','庭で初めて花が咲いた','紅葉のトンネルを散歩','海辺で日の出を眺めた','地域の音楽会で感動した','昔の友人と手紙を交換','小さな畑で野菜を収穫','湖畔でゆったり過ごした','家族と夜空の流星群を見た','思い出の街を訪ねた','犬と一緒に山道を散歩'],
+ chance:['地域の観光企画に応募','趣味の作品で展覧会に挑戦','手作り商品の販売に挑戦','古民家再生プロジェクトへ'],
+ sport:['地域の卓球大会に参加','湖畔のサイクリング大会へ','ボウリング大会に出場','ウォーキング大会に挑戦'],
+ treasure:['骨董市で珍しい陶器を発見','旅先の工房で限定品を発見','古道具店で思い出の品に出会う']},
+ career:{
+ income:['新サービスの利用者が急増','音楽フェスの企画が成功','広告コンテストで受賞','地域企業と大型契約','発明品の予約販売が好調','新しい教室の生徒が増えた','デザインの依頼が殺到'],
+ cost:['試作品の製作費がかかった','事務所の設備を買い替え','展示会へ出展する費用','新店舗の看板を制作','広告の費用が予算超過','海外研修の費用を払った'],
+ happy:['新しいチームで夢を語った','仲間とプロジェクト完成を祝う','初舞台で大きな拍手','仕事の合間に展望台へ'],
+ chance:['新商品の発表会に挑戦','全国の起業大会へ応募','国際デザイン賞に挑戦','新しい店の開業に挑戦']},
+ travel:{
+ income:['旅先の写真が広告に採用','海辺の市場で作品を販売','山の案内ツアーを手伝った','旅の記録が雑誌に掲載','港のイベントで演奏した'],
+ cost:['船のチケットを買い直した','雪山の装備をレンタル','島へのフェリーが欠航','旅先のホテルを延泊','登山靴を買い替えた'],
+ happy:['森で野生のシカに出会った','イルカが跳ねる海を眺めた','見晴らしの良い岬を訪れた','満天の星の下でキャンプ','旅先の祭りで踊った','滝のそばで記念写真'],
+ sport:['ビーチバレー大会に出場','山岳トレイル大会に参加','カヌーのレースに挑戦'],
+ treasure:['港の骨董市で宝物を見つけた','山の工房で珍しい木彫りを発見','海辺の店で限定のガラス細工'],
+ chance:['旅先のフォトコンテストに応募','島の料理大会に挑戦','世界の技術展へ参加']}
+};
+function groupFor(l,i){return l===1?'career':l===2?'travel':i<11?'school':i<64?'work':'mature'}
+function snapshotBoard(){return [events,...branches.map(b=>b.events)].map(list=>list.map(e=>e.slice()))}
+function validBoard(snapshot){return Array.isArray(snapshot)&&snapshot.length===templates.length&&templates.every((list,l)=>Array.isArray(snapshot[l])&&snapshot[l].length===list.length&&list.every((e,i)=>{let v=snapshot[l][i];return Array.isArray(v)&&typeof v[0]==='string'&&v[0].length>0&&v[0].length<=100&&v[1]===e[1]&&Number.isFinite(v[2])&&(variableTypes.has(e[1])? (e[1]==='income'?v[2]>0:e[1]==='cost'?v[2]<0:e[1]==='happy'?v[2]>0:v[2]===e[2]):v[0]===e[0]&&v[2]===e[2])}))}
+function applyBoard(snapshot){const next=validBoard(snapshot)?snapshot:templates;[events,...branches.map(b=>b.events)].forEach((list,l)=>{list.splice(0,list.length,...next[l].map(e=>e.slice()))});return validBoard(snapshot)}
+function randomizeBoard(rng=Math.random,previous=snapshotBoard()){
+ const used=new Set(),prior=validBoard(previous)?previous:templates;
+ const result=templates.map((list,l)=>list.map((e,i)=>{
+  const [title,type,value]=e;if(!variableTypes.has(type))return e.slice();
+  const group=groupFor(l,i),base=list.filter((a,j)=>a[1]===type&&groupFor(l,j)===group).map(a=>a[0]);
+  const pool=[...new Set([...base,...(variantBank[group]?.[type]||[])])];
+  const old=prior[l][i][0];let candidates=pool.filter(t=>t!==old&&!used.has(t));if(!candidates.length)candidates=pool.filter(t=>t!==old);if(!candidates.length)candidates=pool;
+  const chosen=candidates[Math.floor(rng()*candidates.length)]||title;used.add(chosen);
+  let amount=value;if(type==='income'||type==='cost'){let abs=Math.abs(value),step=abs<20?1:5;amount=Math.sign(value)*Math.max(step,Math.round(abs*(.85+rng()*.30)/step)*step)}else if(type==='happy')amount=Math.max(1,value+(rng()<.25?-1:rng()<.5?1:0));
+  return [chosen,type,amount]
+ }));
+ applyBoard(result);return snapshotBoard()
+}
+
 const mandatory=events.map((e,i)=>['job','fork','family','child'].includes(e[1])?i:-1).filter(i=>i>=0);
 function eventAt(p,i=p.pos){let b=branches.find(b=>i>b.start&&i<b.end&&p.branches?.[b.id]==='alt');return b?b.events[i-b.start-1]:events[i]}
 function branchAt(p,i=p.pos){return branches.find(b=>i>b.start&&i<b.end&&p.branches?.[b.id]==='alt')?.id||null}
@@ -46,4 +99,4 @@ function cpuChoice(p,opts,difficulty,rng=Math.random){if(difficulty==='easy')ret
 function tileText(e){const [t,k,v]=e;return k==='income'?'+'+money(v):k==='cost'?'−'+money(Math.abs(v)):k==='happy'?'幸福度 +'+v:k==='pay'?'給料を受け取る':k==='raise'?'給料 +15万円':k==='growth'?'資産 +20%':k==='fork'?'ルートを選択':k==='child'?'家族が増える？':k==='job'?'職業ルーレット':k==='transfer'?'転職を選択':k==='treasure'?'宝物カード獲得':k==='sport'?'賞金チャンス':k==='insurance'?'保険に加入？':k==='house'?'購入を選択':k==='invest'?'投資を選択':k==='family'?'暮らしを選択':k==='chance'?'成功 +120 / 失敗 −70万円':k==='finish'?'総資産を集計':'旅を始める'}
 const GIFT_CHILD=50,GIFT_MARRIAGE=60,GIFT_HOME=40;
 function celebration(players,p,before){let child=Math.max(0,(p.children||0)-(before.children||0)),home=Math.max(0,(p.houses||0)-(before.houses||0)),marriage=p.partner&&!before.partner?1:0,each=child*GIFT_CHILD+home*GIFT_HOME+marriage*GIFT_MARRIAGE;if(!each)return {each:0,total:0,payers:[]};let payers=players.filter(a=>a!==p);payers.forEach(a=>{a.cash-=each;p.cash+=each});return{each,total:each*payers.length,payers:payers.map(a=>a.name),child,home,marriage}}
-const api={GIFT_CHILD,GIFT_MARRIAGE,GIFT_HOME,celebration,HAPPINESS_VALUE,tileText,COLORS,events,branches,eventAt,branchAt,careerPool,careerJob,jobs,money,score,createPlayer,move,resolve,choose,cpuChoice};if(typeof module!=='undefined')module.exports=api;else root.Engine=api})(globalThis);
+const api={snapshotBoard,applyBoard,randomizeBoard,validBoard,GIFT_CHILD,GIFT_MARRIAGE,GIFT_HOME,celebration,HAPPINESS_VALUE,tileText,COLORS,events,branches,eventAt,branchAt,careerPool,careerJob,jobs,money,score,createPlayer,move,resolve,choose,cpuChoice};if(typeof module!=='undefined')module.exports=api;else root.Engine=api})(globalThis);
